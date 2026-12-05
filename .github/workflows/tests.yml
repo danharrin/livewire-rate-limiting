@@ -57,6 +57,14 @@ jobs:
           extensions: mbstring, pdo, pdo_sqlite
           coverage: none
 
+      - name: Allow Laravel advisories for compatibility testing
+        if: matrix.laravel == '10.*' || matrix.laravel == '11.*'
+        # Laravel 10 and 11 are EOL. Keep audit reports and other dependency policies enabled.
+        run: |
+          composer config --json --merge policy.advisories.ignore '{
+            "laravel/framework": {"constraint": "${{ matrix.laravel }}", "on-audit": false}
+          }'
+
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
